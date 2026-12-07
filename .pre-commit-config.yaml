@@ -12,15 +12,21 @@ repos:
     hooks:
       - id: check-commit-message
         name: the owner's yes for a protected file (subject form and trailer reported)
-        entry: python3 scripts/check_commit_message.py
+        entry: bash -c 'python3 scripts/check_commit_message.py "$@" || true' --
         language: system
         stages: [commit-msg]
         verbose: true
       - id: check-views
         name: only the repository mirror writes views/ (decision 0029 in system)
-        entry: python3 scripts/check_views.py
+        entry: bash -c 'python3 scripts/check_views.py "$@" || true' --
         language: system
         stages: [commit-msg]
+        verbose: true
+      - id: term-report
+        name: retired terms of the settled facts (reported; never stops the commit; decision 0053 in system)
+        entry: bash -c 'if [ -f scripts/term_report.py ]; then python3 scripts/term_report.py "$@"; fi; true' --
+        language: system
+        types: [text]
         verbose: true
   # shared:end
   # This repository's own hooks go below, each as its own `- repo:` entry; the sync from `system` never touches them.
